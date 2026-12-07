@@ -11,15 +11,27 @@ on:
       notes:
         description: 릴리스 설명
         required: true
+      branch:
+        description: 설치 파일을 잠시 올려 둔 가지
+        required: true
+      file:
+        description: 설치 파일 이름
+        required: true
 permissions:
   contents: write
 jobs:
   create:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
       - env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
           TITLE: ${{ inputs.title }}
           NOTES: ${{ inputs.notes }}
-        run: gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "$TITLE" --notes "$NOTES" --latest
+          FILE: ${{ inputs.file }}
+        run: |
+          gh release delete "$TAG" -R "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
+          gh release create "$TAG" "$FILE" -R "$GITHUB_REPOSITORY" --target main --title "$TITLE" --notes "$NOTES" --latest
