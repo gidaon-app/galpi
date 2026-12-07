@@ -1,0 +1,25 @@
+name: release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 버전 태그 (예 v0.21.0)
+        required: true
+      title:
+        description: 릴리스 제목
+        required: true
+      notes:
+        description: 릴리스 설명
+        required: true
+permissions:
+  contents: write
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          TITLE: ${{ inputs.title }}
+          NOTES: ${{ inputs.notes }}
+        run: gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "$TITLE" --notes "$NOTES" --latest
